@@ -1,17 +1,23 @@
-# **AI Onboarding Assistant**
+The AI Onboarding Assistant is an open-source project designed to help Implementation Managers and Customer Success professionals prepare for customer meetings more efficiently.
 
-The AI Onboarding Assistant is an open-source project designed to help Implementation Managers and Customer Success professionals prepare for onboarding meetings more efficiently.
+Every day at 8 AM, the assistant checks the manager’s Google Calendar, identifies scheduled onboarding and follow-up meetings, and generates personalized preparation reports delivered directly to their inbox.
 
-The idea is simple: whenever a customer schedules an onboarding meeting, the assistant researches their company, retrieves relevant sales information from the CRM, and generates a concise, personalized report.
-
-The report includes:
+For onboarding meetings, the assistant researches the customer’s company, retrieves relevant sales information from the CRM, and provides:
 
 - Company and business overview.
 - Customer pain points and purchase motivation.
 - Potential ideal customer profile (ICP).
-- Strategic questions for the meeting.
-- Personalized implementation recommendations.
+- Five personalized strategic questions.
+- Implementation recommendations.
 
-The goal is not to replace the Implementation Manager, but to eliminate repetitive preparation tasks so professionals can focus on what truly matters: understanding the customer, delivering value, and driving success.
+For follow-up meetings, the assistant accesses previous meeting transcripts through tl;dv and provides:
 
-Simple, practical, and focused on what really matters.
+- A summary of the most recent meeting.
+- Key discussion points, challenges, and decisions.
+- Outstanding tasks and commitments.
+- Responsibilities and deadlines, when available.
+- Suggested action items for the upcoming meeting.
+
+The goal is not to replace Customer Success professionals, but to eliminate repetitive preparation tasks, preserve customer context across meetings, and allow professionals to focus on what truly matters: building relationships, delivering value, and driving customer success.
+
+Less preparation. More meaningful conversations. Better customer outcomes.
