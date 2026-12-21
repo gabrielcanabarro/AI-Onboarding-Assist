@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.pem
+*credentials*.json
+*client_secret*.json
+*token*.json
+crm.private.json
+private/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store

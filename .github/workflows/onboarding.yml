@@ -1,0 +1,61 @@
+name: AI Onboarding Assistant
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+      timezone: 'America/Sao_Paulo'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onboarding-assistant
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # Set ENABLE_AUTOMATION=true after configuring the secrets.
+    if: vars.ENABLE_AUTOMATION == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+      GOOGLE_CALENDAR_ID: ${{ vars.GOOGLE_CALENDAR_ID || 'primary' }}
+      GOOGLE_ORGANIZER_EMAIL: ${{ secrets.GOOGLE_ORGANIZER_EMAIL }}
+      REPORT_RECIPIENT: ${{ secrets.REPORT_RECIPIENT }}
+      INTERNAL_DOMAINS: ${{ secrets.INTERNAL_DOMAINS }}
+      TIMEZONE: ${{ vars.TIMEZONE || 'America/Sao_Paulo' }}
+      ONBOARDING_KEYWORDS: ${{ vars.ONBOARDING_KEYWORDS || 'onboarding' }}
+      FOLLOWUP_KEYWORDS: ${{ vars.FOLLOWUP_KEYWORDS || 'follow-up,follow up,followup' }}
+      TLDV_API_KEY: ${{ secrets.TLDV_API_KEY }}
+      TLDV_LOOKBACK_DAYS: ${{ vars.TLDV_LOOKBACK_DAYS || '730' }}
+      PRODUCT_NAME: ${{ vars.PRODUCT_NAME || '' }}
+      PRODUCT_CONTEXT: ${{ vars.PRODUCT_CONTEXT || '' }}
+      REPORT_LANGUAGE: ${{ vars.REPORT_LANGUAGE || 'en' }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      CRM_MODE: ${{ vars.CRM_MODE || 'none' }}
+      CRM_API_URL: ${{ secrets.CRM_API_URL }}
+      CRM_API_TOKEN: ${{ secrets.CRM_API_TOKEN }}
+      CRM_API_METHOD: ${{ vars.CRM_API_METHOD || 'GET' }}
+      CRM_AUTH_HEADER: ${{ vars.CRM_AUTH_HEADER || 'Authorization' }}
+      CRM_AUTH_SCHEME: ${{ vars.CRM_AUTH_SCHEME || 'Bearer' }}
+      CRM_EMAIL_PARAM: ${{ vars.CRM_EMAIL_PARAM || 'email' }}
+      CRM_ITEMS_PATH: ${{ vars.CRM_ITEMS_PATH }}
+      CRM_API_QUERY_JSON: ${{ vars.CRM_API_QUERY_JSON }}
+      CRM_API_BODY_TEMPLATE: ${{ vars.CRM_API_BODY_TEMPLATE }}
+      CRM_FIELD_MAP: ${{ vars.CRM_FIELD_MAP }}
+      ENABLE_EMAIL_SEND: ${{ vars.ENABLE_EMAIL_SEND }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare today's onboarding and follow-up briefs
+        run: |
+          args=()
+          if [[ "$ENABLE_EMAIL_SEND" == "true" ]]; then args+=(--send); fi
+          python assistant.py "${args[@]}"

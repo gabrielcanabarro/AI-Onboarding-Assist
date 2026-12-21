@@ -1,0 +1,9 @@
+[
+  {
+    "email": "alex@acme.example",
+    "company": "Acme Example IT (fictional)",
+    "package": ["Professional Annual"],
+    "sales_owner": "Jordan Example",
+    "sales_impact": "Customer wants to generate conversations with IT decision makers."
+  }
+]
