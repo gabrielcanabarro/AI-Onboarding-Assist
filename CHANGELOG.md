@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1 — Configurable LLM providers
+
+- Added an Anthropic Claude Messages API adapter alongside the existing OpenAI Responses API adapter.
+- Select the provider and model with `LLM_PROVIDER` and `LLM_MODEL`; only the selected provider needs an API key. Existing OpenAI deployments can retain `OPENAI_MODEL`.
+- Both adapters support public web research and private report generation without web tools. Uncited search responses are not passed to report generation as factual research.
+- Updated workflow, environment template, setup guide and offline tests. 57 offline tests passed; no live provider API test was performed.
+
+
 ## v2.0 — Daily onboarding and follow-up preparation
 
 ### Changed

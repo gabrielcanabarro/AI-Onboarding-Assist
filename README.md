@@ -5,7 +5,7 @@
 AI-powered meeting preparation for Implementation Managers and Customer Success professionals.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Tests](https://img.shields.io/badge/Offline%20Tests-45%20Passing-16a34a)
+![Tests](https://img.shields.io/badge/Offline%20Tests-57%20Passing-16a34a)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Status](https://img.shields.io/badge/Status-MVP-orange)
 
@@ -17,7 +17,7 @@ AI-powered meeting preparation for Implementation Managers and Customer Success 
 
 Preparing for customer meetings often means switching between calendars, CRM platforms, company websites, and recordings of previous conversations.
 
-The AI Onboarding Assistant is an open-source project designed to automate this preparation process.
+The AI Onboarding Assistant is an open-source project designed to automate this preparation process. It uses a configurable large language model (LLM), with built-in adapters for OpenAI and Anthropic Claude. The project is not tied to one AI provider.
 
 Every day at 8:00 AM, the assistant checks Google Calendar, identifies onboarding and follow-up meetings scheduled for that day, and generates personalized preparation reports delivered directly to the Implementation Manager's inbox when email delivery is enabled.
 
@@ -76,12 +76,23 @@ flowchart TD
 | Technology | Purpose |
 |---|---|
 | Python 3.11+ | Core application and workflow |
-| OpenAI Responses API | AI research and report generation |
+| Configurable LLM (OpenAI or Anthropic Claude) | AI research and report generation |
 | Google Calendar API | Meeting identification |
 | Gmail API | Automated report delivery |
 | CRM API / JSON | Optional customer and sales information |
 | tl;dv API | Meeting transcripts and conversation history |
 | GitHub Actions | Scheduled execution and automated tests |
+
+## LLM Configuration
+
+Choose your preferred supported provider in `.env`:
+
+| Provider | `LLM_PROVIDER` | API key variable |
+|---|---|---|
+| OpenAI | `openai` | `OPENAI_API_KEY` |
+| Anthropic (Claude) | `anthropic` | `ANTHROPIC_API_KEY` |
+
+Set `LLM_MODEL` to a compatible model with native web search. Only the selected provider needs a key. Both adapters support public company research and private meeting analysis; additional providers can be added via the adapter interface. Other LLMs require an adapter. Live validation requires your own API access.
 
 ## Quick Start
 
@@ -109,7 +120,7 @@ Run the automated test suite:
 python -m unittest discover -s tests -v
 ```
 
-The current implementation has passed 45 offline unit and mocked integration tests. Live API integration and end-to-end delivery require validation before production deployment.
+The current implementation has passed 57 offline unit and mocked integration tests. Live API integration and end-to-end delivery require validation before production deployment.
 
 ## Roadmap
 

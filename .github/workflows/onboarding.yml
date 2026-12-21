@@ -35,7 +35,11 @@ jobs:
       PRODUCT_NAME: ${{ vars.PRODUCT_NAME || '' }}
       PRODUCT_CONTEXT: ${{ vars.PRODUCT_CONTEXT || '' }}
       REPORT_LANGUAGE: ${{ vars.REPORT_LANGUAGE || 'en' }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Legacy OpenAI-only configurations remain supported.
       OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
       CRM_MODE: ${{ vars.CRM_MODE || 'none' }}
       CRM_API_URL: ${{ secrets.CRM_API_URL }}

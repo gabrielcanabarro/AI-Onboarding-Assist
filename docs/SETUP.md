@@ -21,7 +21,7 @@ The `.env` file is ignored by Git. Keep credentials on your computer or in the s
 | Python 3.11+ | Required | Required |
 | Google Calendar and Gmail access | No | Required |
 | Google OAuth client credentials | No | Required |
-| OpenAI API key and compatible model | No | Required |
+| API key and compatible model from your chosen LLM provider | No | Required |
 | CRM access and API documentation | No | Optional, for onboarding |
 | tl;dv API key/access | No | Required for follow-up lookup only |
 | GitHub Actions | No | Optional |
@@ -41,7 +41,9 @@ For live execution, these are the most common settings:
 | `FOLLOWUP_KEYWORDS` | Comma-separated follow-up meeting title/type terms | `follow-up,follow up,followup` |
 | `TLDV_API_KEY` | API key from your own tl;dv account | Secret; needed only for follow-up |
 | `TLDV_LOOKBACK_DAYS` | Maximum prior-meeting history; searched in 90-day windows | `730` (1–3650) |
-| `OPENAI_MODEL` | Model with the Responses API web search tool | Required |
+| `LLM_PROVIDER` | LLM provider: `openai` or `anthropic` (Claude) | `openai` for backward compatibility |
+| `LLM_MODEL` | Model available to the selected API, supporting native web search | Required |
+| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | API key for the selected provider only | Secret; never commit |
 | `PRODUCT_NAME`, `PRODUCT_CONTEXT` | Product name and verified workflow context | Optional |
 | `REPORT_LANGUAGE` | Report language | `en` or `pt-BR` |
 | `CRM_MODE` | CRM integration strategy | `none`, `api`, or `json` |
@@ -67,7 +69,26 @@ The scopes are calendar read-only, Gmail read-only for duplicate checks, and Gma
 
 ### 2. AI provider and product context
 
-Set `OPENAI_API_KEY` to your API project key and `OPENAI_MODEL` to an available Responses API model that supports web search.
+Choose one supported LLM provider. The Python prompts and meeting workflow do not depend on a specific model brand. No chat subscription or account with the other provider is required.
+
+| Provider | `LLM_PROVIDER` | Required secret | Web capability |
+|---|---|---|---|
+| OpenAI | `openai` | `OPENAI_API_KEY` | Responses API web search |
+| Anthropic (Claude) | `anthropic` | `ANTHROPIC_API_KEY` | Messages API web search server tool |
+
+Set `LLM_MODEL` to an exact model ID available to your API account that supports the corresponding native search tool. Enable web search in the provider's console if required. Do not set both API keys unless you explicitly need both for separate deployments. The code selects only the configured provider and does not fall back to a different one automatically.
+
+For Claude, for example, configure your private `.env` or the corresponding repository variables/secrets:
+
+```dotenv
+LLM_PROVIDER=anthropic
+LLM_MODEL=
+ANTHROPIC_API_KEY=
+```
+
+Fill in your selected model ID and API key. Leave the OpenAI key empty. For existing OpenAI deployments, the legacy `OPENAI_MODEL` variable remains supported when `LLM_MODEL` is unset. A chat subscription is not an API key.
+
+The adapter boundary is `Intelligence.ask()`; additional providers can be integrated by implementing the same interface, including a separate public web-search mode with provider-supplied citations. Other LLM APIs are not automatically compatible. Both supported adapters have mocked tests; live access and quality must be verified with your own provider credentials.
 
 Configure the implementation context for the product you work with:
 
@@ -82,7 +103,7 @@ FOLLOWUP_KEYWORDS='follow-up,follow up,followup'
 
 Use `pt-BR` to receive Brazilian Portuguese reports. If you leave the product context empty, the agent gives general implementation recommendations rather than inventing product capabilities. Keep the product context free of secrets or sensitive client information.
 
-The OpenAI API is billed independently of a ChatGPT subscription. Check API project budgets before activating scheduled runs. A live dry run may still use billable API calls; the offline demo does not.
+LLM API usage is billed according to your chosen provider and may be separate from a chat subscription. Check API project budgets before activating scheduled runs. A live dry run may still use billable API calls; the offline demo does not.
 
 ### 3. Optional CRM — bring your own provider
 
@@ -239,7 +260,8 @@ Go to **Settings → Secrets and variables → Actions**.
 | GOOGLE_ORGANIZER_EMAIL (optional) | TIMEZONE (default America/Sao_Paulo) |
 | REPORT_RECIPIENT | ONBOARDING_KEYWORDS |
 | INTERNAL_DOMAINS (optional) | PRODUCT_NAME, PRODUCT_CONTEXT (non-sensitive only) |
-| OPENAI_API_KEY | OPENAI_MODEL, REPORT_LANGUAGE |
+| OPENAI_API_KEY (only for OpenAI) | LLM_PROVIDER, LLM_MODEL, REPORT_LANGUAGE |
+| ANTHROPIC_API_KEY (only for Claude) | OPENAI_MODEL (legacy fallback only) |
 | TLDV_API_KEY (for follow-ups) | |
 | CRM_API_URL (optional) | CRM_MODE (none or api) |
 | CRM_API_TOKEN (optional) | CRM_API_METHOD, CRM_AUTH_HEADER, CRM_AUTH_SCHEME |
@@ -261,7 +283,7 @@ Pause any existing parallel onboarding automation before enabling real sends fro
 | No CRM match | Confirm the booking account email, API response path, field mapping and access permissions. The lookup must return one exact email match. |
 | Wrong or incomplete purchase context | Map the sales handoff field to `sales_impact`. Some providers need a separate adapter to collect related notes. |
 | Google authentication failure | Verify API enablement, consent and scopes, OAuth client values and refresh token validity. Re-authorize locally if required. |
-| OpenAI API failure | Check the API project key, model availability, web search support and usage limits. |
+| LLM API failure | Check the selected provider, its API key, model availability, web search support and usage limits. |
 | Job succeeds but no email arrives | Check the duplicate count, `--send` flag or GitHub `ENABLE_EMAIL_SEND` variable, and the authenticated recipient. |
 | Scheduled job does not start | Confirm `ENABLE_AUTOMATION=true`, Actions is enabled and the workflow is on the default branch. |
 
@@ -270,7 +292,7 @@ Pause any existing parallel onboarding automation before enabling real sends fro
 - No real client records or credentials are included. Never commit private exports, OAuth files or API keys.
 - The recipient must match the authenticated Gmail account. Reports are not sent to customers.
 - API calls use HTTPS and do not forward credentials through redirects.
-- Public web research receives only a corporate domain or public company name, not individual email addresses, account notes or private product context.
+- Public web research receives only a corporate domain or public company name, not individual email addresses, account notes or private product context. If the provider returns no citations, company details remain unconfirmed.
 - Private CRM context and tl;dv transcripts/notes are analyzed separately without a web tool. Obtain organizational consent for processing customer material with your configured AI provider and follow privacy and data-retention requirements.
 - Private data is not written to the repository. CI logs show aggregate counts, not report contents.
 - Missing or ambiguous information remains unknown rather than being inferred as fact. An unconfirmed CRM match is never assigned based solely on company similarity.
@@ -296,6 +318,7 @@ These measures help determine whether the automation is reducing administrative 
 - [Gmail sending messages](https://developers.google.com/workspace/gmail/api/guides/sending)
 - [Google OAuth 2.0 for desktop applications](https://developers.google.com/identity/protocols/oauth2/native-app)
 - [OpenAI Responses API web search](https://developers.openai.com/api/docs/guides/tools-web-search)
+- [Anthropic Claude Messages API web search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)
 - [tl;dv REST API](https://doc.tldv.io/index.html)
 - [GitHub Actions scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
